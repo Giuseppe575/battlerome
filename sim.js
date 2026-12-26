@@ -20,11 +20,13 @@ const TYPES={
  annibale: {name:'Annibale',    ic:'eagle',n:9,cols:5,sp:[5,9.5],att:1.6,def:1.5,hp:2.6,am:0,rg:0,mor:100,role:'gen',cav:1,gen:1,info:'Il comandante e la sua scorta. Rincuora chi gli sta vicino.'}
 };
 const SCEN={
- zama:{name:'Zama',year:'202 a.C.',text:'Annibale schiera gli elefanti davanti a tre linee. Scipione ha la cavalleria migliore.',
+ zama:{name:'Zama',year:'202 a.C.',gen:'Scipione',text:'Annibale schiera gli elefanti davanti a tre linee. Scipione ha la cavalleria migliore.',
   roma:{astati:3,principi:3,triari:2,veliti:2,equiti:3,scipione:1},cart:{elefanti:2,mercenari:3,libici:3,veterani:2,arcieri:1,numidi:2,annibale:1}},
- canne:{name:'Canne',year:'216 a.C.',text:'Roma ha più fanti, Cartagine più cavalli. Qui nacque il doppio accerchiamento.',
+ canne:{name:'Canne',year:'216 a.C.',gen:'Varrone',text:'Roma ha più fanti, Cartagine più cavalli. Qui nacque il doppio accerchiamento.',
   roma:{astati:4,principi:4,triari:2,veliti:2,equiti:1,scipione:1},cart:{mercenari:4,libici:2,veterani:2,arcieri:2,numidi:4,annibale:1}},
- trebbia:{name:'Trebbia',year:'218 a.C.',text:'Inverno, terreno gelato. Forze pari, pochi elefanti e ali scoperte.',
+ trasimeno:{name:'Trasimeno',year:'217 a.C.',gen:'Flaminio',ambush:1,lake:1,text:'All’alba, nella nebbia, i Romani marciano in colonna lungo il lago. Annibale li aspetta.',
+  roma:{veliti:2,astati:4,principi:3,equiti:1,triari:2,scipione:1},cart:{mercenari:3,libici:3,veterani:1,arcieri:2,numidi:3,annibale:1}},
+ trebbia:{name:'Trebbia',year:'218 a.C.',gen:'Sempronio',text:'Inverno, terreno gelato. Forze pari, pochi elefanti e ali scoperte.',
   roma:{astati:3,principi:3,triari:2,veliti:2,equiti:2,scipione:1},cart:{elefanti:1,mercenari:3,libici:3,veterani:1,arcieri:2,numidi:3,annibale:1}}
 };
 const FORMS={
@@ -45,31 +47,41 @@ const STRATS={
 const LIM={x:92,z:104};
 
 class Battle{
- constructor({scen='zama',player='roma',diff=1}={}){
+ constructor({scen='zama',player='roma',diff=1,army=null,enemy=null,ease=1}={}){
+  this.ease=ease;
+  this.limR=SCEN[scen].lake?54:LIM.x;
   this.t=0;this.scen=scen;this.player=player;this.ai=player==='roma'?'cart':'roma';this.diff=diff;
   this.units=[];this.men=[];this.dead=[];this.shots=[];this.stuck=[];this.ev=[];this.over=null;
   this.strat={roma:'linea',cart:'linea'};this.sT={roma:0,cart:0};this.rally={roma:0,cart:0};this.aiT=8;this.lastAi=0;this.autoAll=false;
   this.G=3;this.W=100;this.head=new Int32Array(this.W*this.W);this.next=new Int32Array(1200);
-  for(const side of ['roma','cart'])this.deploy(side,SCEN[scen][side]);
+  for(const side of ['roma','cart'])this.deploy(side,side===player?army||SCEN[scen][side]:enemy||SCEN[scen][side]);
   this.start={};for(const s of ['roma','cart'])this.start[s]=this.count(s);
   this.tick('roma');this.tick('cart');
  }
  fz(side){return side===this.player?-1:1} // verso di marcia
+ // army: {tipo:quanti} oppure elenco di reparti [{t,n,xp}] (campagna)
  deploy(side,army){
-  const f=this.fz(side),by={};
-  for(const k in army){const r=TYPES[k].role;(by[r]=by[r]||[]).push(...Array(army[k]).fill(k))}
-  const put=(k,x,back,col)=>this.addUnit(side,k,x,-f*(42+back),f>0?0:Math.PI,col);
-  const row=(l,back,w)=>l&&l.forEach((k,i)=>{const c=i-(l.length-1)/2;put(k,c*w,back,c)});
+  const f=this.fz(side),by={},L=Array.isArray(army)?army.map(a=>({k:a.t,n:a.n,xp:a.xp||0})):Object.entries(army).flatMap(([k,q])=>Array.from({length:q},()=>({k,xp:0})));
+  for(const e of L){const r=TYPES[e.k].role;(by[r]=by[r]||[]).push(e)}
+  const dir=f>0?0:Math.PI,put=(e,x,back,col)=>this.addUnit(side,e.k,clamp(x,-LIM.x+6,this.limR-7),-f*(42+back),dir,col,e.n,e.xp);
+  const S=SCEN[this.scen];
+  // imboscata: Roma in colonna di marcia lungo il lago, sorpresa di fianco
+  if(S.ambush&&side==='roma'){const seq=[].concat(by.light||[],by.front||[],by.second||[],by.cav||[],by.reserve||[]);seq.forEach((e,i)=>{const c=i%3-1,u=this.addUnit(side,e.k,c*15+4,-f*(36+(i/3|0)*13),Math.PI/2,c,e.n,e.xp);u.daze=24+(i/3|0)*6;u.mor*=.8});(by.gen||[]).forEach(e=>this.addUnit(side,e.k,20,-f*76,Math.PI/2,0,e.n,e.xp));return}
+  const row=(l,back,w)=>{if(!l)return;w=Math.min(w,(this.limR+LIM.x-50)/l.length);l.forEach((e,i)=>{const c=i-(l.length-1)/2;put(e,c*w,back,c)})};
   row(by.front,0,14.5);row(by.second,14,14.5);row(by.reserve,28,19);row(by.light,by.ele?-9:-11,24);row(by.ele,-20,34);
   const cv=by.cav||[],w=Math.max((by.front||[]).length,3)*7.25+13;
-  cv.forEach((k,i)=>{const s=i%2?-1:1,q=i>>1;put(k,s*(w+q*15),2+q*6,s*3)});
+  if(S.ambush)cv.forEach((e,i)=>this.addUnit(side,e.k,-50-(i%2)*14,f*(40+(i>>1)*18),Math.PI/2,-3,e.n,e.xp));
+  else cv.forEach((e,i)=>{const s=i%2?-1:1,q=i>>1;put(e,s*Math.min(80,w+(q%2)*15),2+q*6+(q>1?18:0),s*3)});
   row(by.gen,42,10);
  }
- addUnit(side,type,x,z,dir,col){
-  const T=TYPES[type],u={id:this.units.length,side,type,T,x,z,dir,col,cx:x,cz:z,n0:T.n,men:[],form:'linea',order:{k:'hold'},auto:true,
+ addUnit(side,type,x,z,dir,col,cnt,xp=0){
+  let T=TYPES[type];const N=Math.max(1,Math.min(T.n,cnt??T.n));
+  if(type==='scipione')T={...T,name:SCEN[this.scen].gen};
+  if(xp)T={...T,att:T.att*(1+.07*xp),def:T.def*(1+.06*xp),mor:Math.min(100,T.mor+5*xp)};
+  const u={id:this.units.length,side,type,T,x,z,dir,col,cx:x,cz:z,n0:T.n,start:N,xp,men:[],form:'linea',order:{k:'hold'},auto:true,
    mor:T.mor,st:100,am:T.am,state:'ok',contact:0,flank:0,charge:0,vol:0,loss:0,hx:x,hz:z,run:false,moving:0,kills:0,lvl:0};
-  this.units.push(u);u.slots=this.slots(u,T.n);
-  for(let i=0;i<T.n;i++){
+  this.units.push(u);u.slots=this.slots(u,N);
+  for(let i=0;i<N;i++){
    const p=this.slotPos(u,i),s={u,slot:i,x:p[0]+rnd(-.2,.2),z:p[1]+rnd(-.2,.2),rot:dir+rnd(-.1,.1),hp:T.hp,ph:rnd(TAU),mv:0,atk:0,cd:rnd(1.5),tg:null,ac:rnd(.4),fall:0,fd:Math.random()<.5?1:-1,kx:0,kz:0,ky:0,y:0,r:Math.random(),wp:T.spear?1:(T.am&&!T.bow&&!T.cav?1:0),gd:0,lead:T.gen&&i===0,berserk:0};
    u.men.push(s);this.men.push(s);
   }
@@ -105,7 +117,7 @@ class Battle{
  live(side){return this.units.filter(u=>u.side===side&&u.state==='ok'&&u.men.length)}
  // ---------- ordini del giocatore ----------
  cmdMove(us,x,z){const n=us.length;const mx=us.reduce((a,u)=>a+u.cx,0)/n,mz=us.reduce((a,u)=>a+u.cz,0)/n;
-  for(const u of us){u.auto=false;const tx=clamp(x+(n>1?u.cx-mx:0),-LIM.x+6,LIM.x-6),tz=clamp(z+(n>1?u.cz-mz:0),-LIM.z+8,LIM.z-8);
+  for(const u of us){u.auto=false;const tx=clamp(x+(n>1?u.cx-mx:0),-LIM.x+6,this.limR-6),tz=clamp(z+(n>1?u.cz-mz:0),-LIM.z+8,LIM.z-8);
    u.order={k:'move',help:1,x:tx,z:tz,run:Math.hypot(tx-u.cx,tz-u.cz)>30||u.T.cav}}}
  cmdAttack(us,t){for(const u of us){u.auto=false;u.order={k:'atk',t,run:true}}}
  // porta i reparti in aiuto di un compagno: attaccano chi lo sta impegnando
@@ -127,9 +139,10 @@ class Battle{
   const base=front.length?front:own,fzm=base.reduce((a,u)=>a+u.cz,0)/base.length;
   const ex=inf.length?inf.reduce((a,u)=>a+u.cx,0)/inf.length:0,hw=inf.length?Math.max(...inf.map(u=>Math.abs(u.cx-ex)))+8:20,ez=(inf.length?inf:foe).reduce((a,u)=>a+u.cz,0)/(inf.length||foe.length);
   const maxc=Math.max(...base.map(u=>Math.abs(u.col)));
-  const go=(u,x,z,run)=>{if(Math.hypot(x-u.x,z-u.z)>2.5)this.setOrder(u,{k:'move',x:clamp(x,-LIM.x+5,LIM.x-5),z:clamp(z,-LIM.z+6,LIM.z-6),run,dir:f>0?0:Math.PI});else if(u.order.k!=='hold')this.setOrder(u,{k:'hold',dir:f>0?0:Math.PI})};
+  const go=(u,x,z,run)=>{x=Math.min(x,this.limR-7);if(Math.hypot(x-u.x,z-u.z)>2.5)this.setOrder(u,{k:'move',x:clamp(x,-LIM.x+5,LIM.x-5),z:clamp(z,-LIM.z+6,LIM.z-6),run,dir:f>0?0:Math.PI});else if(u.order.k!=='hold')this.setOrder(u,{k:'hold',dir:f>0?0:Math.PI})};
   const atk=(u,t,run=true,path)=>{if(t)this.setOrder(u,{k:'atk',t,run,path})};
   for(const u of own){
+   if(u.daze>this.t&&!u.contact)continue;
    if(u.hero){const h=u.hero;if(h.follow){const [e,d]=this.near({cx:h.x,cz:h.z},foe);if(d<15)atk(u,e);else{const x=h.x-Math.sin(h.rot)*1.5,z=h.z-Math.cos(h.rot)*1.5;if(Math.hypot(x-u.x,z-u.z)>4)u.order={k:'move',x:clamp(x,-LIM.x,LIM.x),z:clamp(z,-LIM.z,LIM.z),run:h.mv>.8,dir:h.rot}}continue}}
    if(!u.auto)continue;const r=u.T.role;const [ne,nd]=this.near(u,foe,e=>e.T.gen?15:0);
    if(r!=='gen'&&!(r==='light'&&u.am>0)&&(foe.length<=3||own.length<=3||this.t>540)){this.setForm(u,'linea');atk(u,ne);continue}const eleNear=ele.some(e=>Math.hypot(e.cx-u.cx,e.cz-u.cz)<34&&(u.cz-e.cz)*f<6);
@@ -176,7 +189,7 @@ class Battle{
   const a=this.ai,p=this.player,S=this.strat[a],dw=this.t-this.lastAi;let n=null;
   const A=this.live(a),P=this.live(p);if(!A.length||!P.length)return;
   const mor=A.reduce((s,u)=>s+u.mor,0)/A.length,cont=A.filter(u=>u.contact>0).length,cv=l=>l.filter(u=>u.T.cav&&!u.T.gen).reduce((s,u)=>s+u.men.length,0),pe=P.some(u=>u.T.ele);
-  if(this.rally[a]<=0&&(mor<46||this.units.filter(u=>u.side===a&&u.state==='rout'&&u.men.length>u.n0*.3).length>1)){this.cmdRally(a);this.ev.push({k:'msg',side:a,m:a==='cart'?'Annibale rincuora i suoi':'Scipione rincuora i suoi'})}
+  if(this.rally[a]<=0&&(mor<46||this.units.filter(u=>u.side===a&&u.state==='rout'&&u.men.length>u.n0*.3).length>1)){this.cmdRally(a);this.ev.push({k:'msg',side:a,m:(a==='cart'?'Annibale':SCEN[this.scen].gen)+' rincuora i suoi'})}
   if(dw<(this.diff>1?24:38))return;
   if(a==='roma'&&pe&&S!=='varchi')n='varchi';
   else if(a==='roma'&&!pe&&S==='varchi')n='linea';
@@ -294,6 +307,7 @@ class Battle{
   this.around(s.x,s.z,T.ele?0.1:me+.7,q=>{if(q===s)return;const ex=s.x-q.x,ez=s.z-q.z,rr=me+(q.u.T.ele?1.35:q.u.T.cav?.62:.42),d2=ex*ex+ez*ez;if(d2<rr*rr&&d2>1e-5){const d=Math.sqrt(d2),k=(rr-d)/d*(q.u.side===u.side?4:7);ax+=ex*k;az+=ez*k}});
   const sm=1-Math.exp(-dt*(T.cav?4:T.ele?2:8));s.vx=(s.vx||0)+(ax-(s.vx||0))*sm;s.vz=(s.vz||0)+(az-(s.vz||0))*sm;
   s.x+=(s.vx+s.kx)*dt;s.z+=(s.vz+s.kz)*dt;s.kx*=1-Math.min(1,4*dt);s.kz*=1-Math.min(1,4*dt);
+  if(s.x>this.limR&&!s.hero)s.x=Math.max(this.limR,s.x-3*dt);
   const sp=Math.hypot(s.vx,s.vz);if(sp>.7&&!s.inR&&(u.state==='rout'||!s.tg||sp>1.4))want=Math.atan2(s.vx,s.vz);else if(!s.tg)want=u.dir;
   s.rot=wrap(s.rot+clamp(wrap(want-s.rot),-dt*(T.ele?1.1:T.cav?3.4:7),dt*(T.ele?1.1:T.cav?3.4:7)));
   const a=T.ele?clamp(sp/2.6,0,1.1):T.cav?clamp(sp/6,0,1.2):clamp(sp/3,0,1.25);s.mv+=(a-s.mv)*Math.min(1,dt*8);s.ph+=dt*(T.ele?sp*1.05:T.cav?2+sp*1.05:sp*2.15)*(sp>.15?1:0);
@@ -305,9 +319,10 @@ class Battle{
  melee(s,q){
   const u=s.u,v=q.u,A=u.T,D=v.T;let a=A.att*(.68+.32*u.st/100)*(.8+.2*u.mor/100),d=D.def;
   if(q.hero){this.ev.push({k:'clash',x:q.x,z:q.z});if(Math.random()<.5)this.hurt(q,rnd(.8,1.2),s,s.x,s.z,0);return}
-  if(u.side===this.ai)a*=[.62,.82,1.05][this.diff];
+  if(u.side===this.ai)a*=[.62,.82,1.05][this.diff]*this.ease;else d*=1/Math.sqrt(this.ease);
   const rel=Math.cos(Math.atan2(s.x-q.x,s.z-q.z)-v.dir);let fl=1;
   if(!D.ele){if(rel<-.45){fl=2.1;v.flank=2.5}else if(rel<.35){fl=1.45;v.flank=2}}
+  if(u.daze>this.t)a*=.5;if(u.side==='cart')a*=1.07;
   if(A.spear&&(D.cav||D.ele))a*=1.9;if(A.cav&&D.spear&&rel>.3)a*=.6;if(A.cav&&D.role==='light')a*=1.6;
   if(u.charge>0)a*=A.cav?2.1:1.35;if(u.form==='cuneo')a*=1.6;if(u.form==='testuggine')a*=.62;if(u.form==='varchi'){a*=.9;d*=.88}
   if(v.form==='cuneo'){if(rel<.35)fl*=1.3;else d*=1.2}if(v.form==='testuggine')d*=1.12;if(v.form==='falange'&&rel>.35)d*=1.35;
@@ -339,7 +354,7 @@ class Battle{
   // ix a destra, iz in avanti
   const ax=(n*h.iz-c*h.ix)*k*v,az=(c*h.iz+n*h.ix)*k*v,m=1-Math.exp(-dt*9);s.vx=(s.vx||0)+(ax-(s.vx||0))*m;s.vz=(s.vz||0)+(az-(s.vz||0))*m;let px=0,pz=0;
   this.around(s.x,s.z,2.4,q=>{if(q===s)return;const ex=s.x-q.x,ez=s.z-q.z,r=q.u.T.ele?2:q.u.T.cav?1.15:.86,d=Math.hypot(ex,ez)||.01;if(d<r){const p=(r-d)/d;px+=ex*p*9;pz+=ez*p*9;if(q.u.side===s.u.side&&!q.u.T.ele){q.kx-=ex*p*2;q.kz-=ez*p*2}}});
-  s.x=clamp(s.x+(s.vx+px+s.kx)*dt,-LIM.x-8,LIM.x+8);s.z=clamp(s.z+(s.vz+pz+s.kz)*dt,-LIM.z-8,LIM.z+8);s.kx*=1-Math.min(1,4*dt);s.kz*=1-Math.min(1,4*dt);s.rot=h.rot;s.mv=Math.hypot(s.vx,s.vz)/3;h.mv=s.mv;h.x=s.x;h.z=s.z;s.ph+=dt*s.mv*6;s.inR=false;s.y=0;s.ky=0;
+  s.x=clamp(s.x+(s.vx+px+s.kx)*dt,-LIM.x-8,this.limR+2);s.z=clamp(s.z+(s.vz+pz+s.kz)*dt,-LIM.z-8,LIM.z+8);s.kx*=1-Math.min(1,4*dt);s.kz*=1-Math.min(1,4*dt);s.rot=h.rot;s.mv=Math.hypot(s.vx,s.vz)/3;h.mv=s.mv;h.x=s.x;h.z=s.z;s.ph+=dt*s.mv*6;s.inR=false;s.y=0;s.ky=0;
   h.cd-=dt;h.calm+=dt;h.sta=clamp(h.sta+(run?-11:h.block?3:h.cd>0?2:15)*dt,0,100);if(h.calm>4)h.life=Math.min(100,h.life+4*dt);
   if(h.sw>0){h.sw+=dt;if(h.sw>.2&&!h.hit){h.hit=1;this.heroHit(s)}if(h.sw>.52)h.sw=0}}
  heroSwing(){const s=this.hero,h=s&&s.hero;if(!h||s.isDead||h.cd>0||h.sta<6)return false;h.cd=.56;h.sw=.001;h.hit=0;h.sta-=7;h.alt=!h.alt;return true}
@@ -353,5 +368,5 @@ class Battle{
   if(u.T.ele){u.mad=14}
   for(const v of this.units)if(v!==u&&v.side===u.side&&v.state==='ok'&&Math.hypot(v.cx-u.cx,v.cz-u.cz)<26)v.mor-=v.T.role==='reserve'?2:4}
 }
-root.SIM={Battle,TYPES,SCEN,FORMS,STRATS,LIM};
+root.SIM={Battle,TYPES,STAGES:['trebbia','trasimeno','canne','zama'],SCEN,FORMS,STRATS,LIM};
 })(typeof window==='undefined'?globalThis:window);

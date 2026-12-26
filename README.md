@@ -1,6 +1,6 @@
 # Roma contro Cartagine
 
-Battaglia 3D in tempo reale nel browser, ambientata nelle guerre puniche. Si guidano le legioni di Roma o l'armata di Annibale a Zama, Canne e Trebbia, cambiando strategia durante lo scontro o combattendo in prima persona.
+Battaglia 3D in tempo reale nel browser, ambientata nelle guerre puniche. Si guidano le legioni di Roma o l'armata di Annibale a Trebbia, Trasimeno, Canne e Zama, in battaglia singola o nella campagna di Annibale, cambiando strategia durante lo scontro o combattendo in prima persona.
 
 **Gioca:** https://giuseppe575.github.io/battlerome/
 
@@ -15,6 +15,7 @@ Battaglia 3D in tempo reale nel browser, ambientata nelle guerre puniche. Si gui
 
 - `index.html`: pagina e interfaccia
 - `sim.js`: simulazione della battaglia
+- `campaign.js`: regole della campagna
 - `models.js`: modelli 3D e animazioni
 - `main.js`: scena, comandi e prima persona
 - `audio.js`, `sounds.js`: audio
