@@ -106,8 +106,11 @@ class Battle{
  // ---------- ordini del giocatore ----------
  cmdMove(us,x,z){const n=us.length;const mx=us.reduce((a,u)=>a+u.cx,0)/n,mz=us.reduce((a,u)=>a+u.cz,0)/n;
   for(const u of us){u.auto=false;const tx=clamp(x+(n>1?u.cx-mx:0),-LIM.x+6,LIM.x-6),tz=clamp(z+(n>1?u.cz-mz:0),-LIM.z+8,LIM.z-8);
-   u.order={k:'move',x:tx,z:tz,run:Math.hypot(tx-u.cx,tz-u.cz)>30||u.T.cav}}}
+   u.order={k:'move',help:1,x:tx,z:tz,run:Math.hypot(tx-u.cx,tz-u.cz)>30||u.T.cav}}}
  cmdAttack(us,t){for(const u of us){u.auto=false;u.order={k:'atk',t,run:true}}}
+ // porta i reparti in aiuto di un compagno: attaccano chi lo sta impegnando
+ cmdSupport(us,f){const [e,d]=this.near(f,this.live(f.side==='roma'?'cart':'roma'));for(const u of us){if(u===f)continue;u.auto=false;if(e&&d<32)u.order={k:'atk',t:e,run:true};else u.order={k:'move',help:1,x:clamp(f.cx-Math.sin(f.dir)*9,-LIM.x+6,LIM.x-6),z:clamp(f.cz-Math.cos(f.dir)*9,-LIM.z+8,LIM.z-8),run:true}}}
+ helperFor(f){let b=null,bt=1e9;for(const u of this.live(f.side)){if(u===f||u.contact>0||u.hero||u.T.gen||u.T.ele||u.sos||u.order.k==='atk'&&!u.auto||u.men.length<u.n0*.45||u.T.role==='light'&&u.am<=0)continue;const t=Math.hypot(u.cx-f.cx,u.cz-f.cz)/u.T.sp[1]+(u.T.role==='light'?9:0)+(u.T.role==='front'?4:0);if(t<bt){bt=t;b=u}}return b}
  cmdHold(us){for(const u of us){u.auto=false;u.x=u.cx;u.z=u.cz;u.order={k:'hold',dir:u.dir};this.reform(u)}}
  cmdAuto(us){for(const u of us)u.auto=true}
  cmdRally(side){if(this.rally[side]>0)return false;this.rally[side]=60;
@@ -211,6 +214,7 @@ class Battle{
    if(v.side===u.side){if(v.T.gen&&v!==u&&v.state==='ok')d+=1}else if(v.T.ele&&q<17&&!T.ele&&!T.spear&&u.form!=='varchi')d-=1.3}
   u.mor=clamp(u.mor+d*dt,0,Math.max(T.mor,u.mor));
   if(u.state==='ok'&&u.mor<14&&!T.gen||u.state==='ok'&&n<=u.n0*.12&&!T.gen&&!T.ele)this.rout(u);
+  {const bad=u.state==='ok'&&u.contact>0&&(u.mor<38||n<u.n0*.5&&u.mor<62||u.flank>0&&u.mor<52);if(bad&&!u.sos){u.sos=1;if(u.side===this.player&&this.t-(u.sosT??-99)>25){u.sosT=this.t;this.ev.push({k:'sos',u})}}else if(u.sos&&(u.state!=='ok'||!u.contact&&u.mor>44||u.mor>60))u.sos=0}
   if(u.state==='rout'){if(u.mad){u.mad-=dt}return}
   // movimento del reparto
   const o=u.order;let gx=u.x,gz=u.z,face=o.dir??u.dir,sp=0,mv=false;const F=u.form;
@@ -228,6 +232,7 @@ class Battle{
     }
     if(T.ele)u.shoot=t;
    }}
+  else if(o.k==='move'&&o.help&&this.arrive(u,o)){}
   else if(o.k==='move'){if(Math.hypot(o.x-u.x,o.z-u.z)>.8){gx=o.x;gz=o.z;mv=true}else{u.order={k:'hold',dir:o.dir??(this.fz(u.side)>0?0:Math.PI)};u.turn=1}}
   if(o.k==='hold'&&T.am&&u.am>0){const [q,qd]=this.near(u,this.live(u.side==='roma'?'cart':'roma'));if(q&&qd<T.rg+2){u.shoot=q;if(T.role==='light')face=Math.atan2(q.cx-u.x,q.cz-u.z)}}
   if(o.k==='hold'&&!u.contact){const [q,qd]=this.near(u,this.live(u.side==='roma'?'cart':'roma'));if(q&&qd<24)face=Math.atan2(q.cx-u.x,q.cz-u.z)}
@@ -247,6 +252,8 @@ class Battle{
      s.thr=.001;s.tg=null;this.fire(s,t,.35+rnd(.5),1.7);k++}
     this.ev.push({k:T.bow?'arrows':'pila',x:u.cx,z:u.cz});if(u.am===0&&!T.spear)for(const s of m)s.wp=0}}
  }
+ // spostato a mano dal giocatore: quando arriva vicino al nemico entra in battaglia da solo
+ arrive(u,o){const D=Math.hypot(o.x-u.x,o.z-u.z);if(D>14||u.T.role==='light')return false;const [q,qd]=this.near(u,this.live(u.side==='roma'?'cart':'roma'));if(!q||!(qd<10||D<2.5&&qd<28))return false;u.order={k:'atk',t:q,run:true};return true}
  fire(s,t,delay,h){const q=t.men[(Math.random()*t.men.length)|0];if(!q||this.shots.length>420)return;const T=s.u.T;this.shots.push({s,q,x:s.x,z:s.z,y:h,h,t:-delay,bow:T.bow?1:0,side:s.u.side,pow:T.bow?.52:T.role==='light'?.72:.95})}
  stepShots(dt){const A=this.shots;for(let i=A.length-1;i>=0;i--){const a=A[i];a.t+=dt;if(a.t<0)continue;
    if(!a.go){if(a.s.isDead){A[i]=A[A.length-1];A.pop();continue}a.go=1;a.x0=a.s.x;a.z0=a.s.z;const D=Math.hypot(a.q.x-a.x0,a.q.z-a.z0),sp=a.bow?27:17;a.T=Math.max(.35,D/sp);const e=a.hero?.08:.7+D*.028;const v=a.q.u.moving*.8;a.x1=a.q.x+Math.sin(a.q.u.dir)*v*a.T+rnd(-e,e);a.z1=a.q.z+Math.cos(a.q.u.dir)*v*a.T+rnd(-e,e);a.ap=1+D*(a.bow?.2:.13)}

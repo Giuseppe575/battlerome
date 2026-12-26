@@ -8,7 +8,7 @@ Battaglia 3D in tempo reale nel browser, ambientata nelle guerre puniche. Si gui
 
 ## Comandi
 
-- **Telefono:** tocca un reparto, poi il terreno per muoverlo o un nemico per attaccarlo. Due dita per zoom e rotazione. *Combatti* passa in prima persona.
+- **Telefono:** tocca un reparto, poi il terreno per muoverlo o un nemico per attaccarlo. Oppure trascina il suo simbolo sul terreno, su un nemico o su un compagno da aiutare. Due dita per zoom e rotazione. *Combatti* passa in prima persona.
 - **Computer, prima persona:** WASD per muoversi, Maiusc per correre, mouse per guardare, clic per colpire, tasto destro per parare, F per lanciare.
 
 ## File

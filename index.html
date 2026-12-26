@@ -33,9 +33,11 @@ svg.i{width:22px;height:22px;fill:currentColor;display:block}
 .mk i{position:absolute;bottom:0;left:4px;width:32px;height:5px;background:#1b0f08;border-radius:3px;overflow:hidden}
 .mk i::after{content:"";display:block;height:100%;width:var(--n);background:var(--h,#f0d48e)}
 .mk.sel b{background:#f3d48a;color:#4a1008;border-color:#fff;transform:scale(1.16)}
+#dl{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}#dh{position:fixed;left:0;top:0;z-index:3;pointer-events:none;background:#1d110be6;padding:4px 10px;border-radius:6px;font-weight:700;white-space:nowrap}
+.mk{touch-action:none}.mk.sos b{background:#ff5a2c;border-color:#fff;animation:sos .7s infinite alternate}@keyframes sos{to{box-shadow:0 0 0 9px #ff5a2c66}}.mk.sos::after{content:"!";position:absolute;right:-3px;top:-8px;width:20px;height:20px;border-radius:50%;background:#fff;color:#b3200c;font:800 16px/20px sans-serif;text-align:center}
 .mk.rout{opacity:.55}.mk.rout b{background:#d9d4c8;color:#444;border-color:#fff}
 </style>
-<div id="marks"></div>
+<div id="marks"></div><svg id="dl" style="display:none"></svg><div id="dh" hidden></div>
 
 <style>
 #hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column}
@@ -64,6 +66,7 @@ svg.i{width:22px;height:22px;fill:currentColor;display:block}
 .row::-webkit-scrollbar{display:none}
 .ch{flex:none;width:54px;height:58px;border-radius:7px;background:#00000042;display:grid;justify-items:center;align-content:center;gap:3px;font-size:14px;font-weight:700;box-shadow:inset 0 0 0 1px #ffffff20;position:relative;line-height:1}
 .ch.sel{background:#f3d48a;color:#3a1206}.ch.off{opacity:.35}.ch.fight::after{content:"";position:absolute;right:5px;top:5px;width:8px;height:8px;border-radius:50%;background:#ff8a4c}
+.ch.sos{background:#d8431c;box-shadow:inset 0 0 0 2px #fff}#sel .row button.sos{background:#d8431c;box-shadow:inset 0 0 0 2px #fff}
 .ch.rout{background:#d9d4c8;color:#333}
 .ch s{width:40px;height:4px;border-radius:2px;background:#0007;overflow:hidden;text-decoration:none}.ch s::after{content:"";display:block;height:100%;width:var(--m);background:var(--k)}
 #sel{padding:0 0 8px}
@@ -130,5 +133,5 @@ body.fp #feed{padding-top:74px}
 <div id="load"><h1>Roma contro Cartagine</h1><p id="loadP">Le legioni prendono posizione…</p></div>
 
 <script src="three.min.js"></script>
-<script src="sim.js?v=2"></script><script src="models.js?v=2"></script><script src="audio.js?v=2"></script><script src="main.js?v=2"></script><script src="sounds.js?v=2"></script>
+<script src="sim.js?v=3"></script><script src="models.js?v=3"></script><script src="audio.js?v=3"></script><script src="main.js?v=3"></script><script src="sounds.js?v=3"></script>
 </body></html>
