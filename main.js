@@ -167,6 +167,7 @@ $('bGo').onclick=start;
 function seg(id,list,key){const e=$(id);e.innerHTML='';for(const [k,t,s] of list){const b=document.createElement('button');b.innerHTML=t+(s?`<small>${s}</small>`:'');if(cfg[key]===k)b.className='on';b.onclick=()=>{const ch=key==='scen'&&cfg.scen!==k;cfg[key]=k;segs();if(ch){load(true);shot=null}};e.append(b)}}
 function segs(){seg('mScn',Object.entries(SCEN).map(([k,s])=>[k,s.name,s.year]),'scen');seg('mSide',[['roma','Roma','Legioni di Scipione'],['cart','Cartagine','Armata di Annibale']],'player');seg('mDif',[[0,'Recluta'],[1,'Centurione'],[2,'Console']],'diff');$('mTxt').textContent=SCEN[cfg.scen].text}
 function menu(){mode='menu';$('hud').hidden=true;$('menu').hidden=false;segs();load(true);shot=null}
+$('bTest').onclick=()=>{const m=$('tMsg');if(!SND.on)SND.toggle();else SND.rebuild();m.textContent='Un momento…';setTimeout(()=>{last_h();},700);function last_h(){SND.play('horn',1);SND.play('clash',1);setTimeout(()=>{const ok=SND.state==='running';m.textContent=ok&&SND.level>.005?'Il gioco sta suonando. Se non senti nulla, alza il volume e togli il silenzioso.':`Audio non partito (${SND.state}). Tocca di nuovo.`},350)}};
 // ---------- tocco, mouse, tastiera ----------
 const ray=new V.Raycaster(),nd=new V.Vector2(),pts=new Map();let moved=0,g0=null,rot=false;
 const at=(x,y)=>{nd.set(x/innerWidth*2-1,1-y/innerHeight*2);ray.setFromCamera(nd,cam);const o=ray.ray.origin,d=ray.ray.direction;if(d.y>-.01)return null;let t=(o.y)/-d.y;for(let i=0;i<4;i++)t=(o.y-H(o.x+d.x*t,o.z+d.z*t))/-d.y;return [o.x+d.x*t,o.z+d.z*t]};

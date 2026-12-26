@@ -105,7 +105,7 @@ body.fp #feed{padding-top:74px}
 #menu{background:linear-gradient(180deg,#1c0d06b0 0,#1c0d0630 34%,#1c0d06d8 74%)}
 #menu .in{margin:auto auto 0;width:min(560px,100%);display:grid;gap:14px}
 #menu h1{font-size:clamp(40px,12vw,68px);font-weight:800;text-shadow:0 3px 18px #000a}
-#menu p{margin:0;font-size:17px}#menu #cred{font-size:13px;color:var(--dim)}#cred a{color:inherit}
+#menu p{margin:0;font-size:17px}#menu #cred{font-size:13px;color:var(--dim)}#cred a{color:inherit}#bTest{min-height:44px;border-radius:8px;background:#2a1a12e8;font-weight:700;box-shadow:inset 0 0 0 1px #ffffff30}#menu #tMsg{font-size:15px}#tMsg:empty{display:none}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
 .seg button{min-height:50px;border-radius:8px;background:#2a1a12e8;font-weight:700;line-height:1.1;box-shadow:inset 0 0 0 1px #ffffff30}
 .seg button small{display:block;font-size:14px;font-weight:500;color:var(--dim)}
@@ -124,11 +124,11 @@ body.fp #feed{padding-top:74px}
 #load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#6b2015;gap:10px;z-index:9}#load h1{font-size:40px}
 </style>
 <div id="menu" class="scr" hidden><div class="in"><h1>Roma contro Cartagine</h1><p id="mTxt"></p>
- <div class="seg" id="mScn"></div><div class="seg" id="mSide"></div><div class="seg" id="mDif"></div><button class="go" id="bGo">Schiera l’esercito</button><p id="cred">Suoni di battaglia: <a href="http://www.wildfiregames.com/">0 A.D., Wildfire Games</a>, licenza <a href="http://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, modificati.</p></div></div>
+ <div class="seg" id="mScn"></div><div class="seg" id="mSide"></div><div class="seg" id="mDif"></div><button class="go" id="bGo">Schiera l’esercito</button><button id="bTest">Prova audio</button><p id="tMsg" role="status"></p><p id="cred">Suoni di battaglia: <a href="http://www.wildfiregames.com/">0 A.D., Wildfire Games</a>, licenza <a href="http://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, modificati.</p></div></div>
 <div id="sheet" class="scr" hidden><div class="box"><h2 id="shT">Scegli la strategia</h2><p id="shP"></p><div id="cards"></div><button class="alt" id="bCls">Torna alla battaglia</button></div></div>
 <div id="end" class="scr" hidden><div class="box"><h2 id="eT"></h2><p id="eP"></p><table id="eTab"></table><button class="go" id="bAgain">Rivincita</button><button class="alt" id="bMenu">Cambia battaglia</button></div></div>
 <div id="load"><h1>Roma contro Cartagine</h1><p id="loadP">Le legioni prendono posizione…</p></div>
 
 <script src="three.min.js"></script>
-<script src="sim.js"></script><script src="models.js"></script><script src="audio.js"></script><script src="main.js"></script><script src="sounds.js"></script>
+<script src="sim.js?v=2"></script><script src="models.js?v=2"></script><script src="audio.js?v=2"></script><script src="main.js?v=2"></script><script src="sounds.js?v=2"></script>
 </body></html>
