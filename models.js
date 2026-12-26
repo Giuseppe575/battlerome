@@ -168,6 +168,7 @@ const RED='#8e1d15',LOOK={
  veliti:{helm:'wolf',body:'cloth',bodyC:'#c4b291',cloth:'#c4b291',shield:'ra',sr:.36,weapon:'spear',long:1.5},equiti:{crest:'#a3201a',body:'mail',cloth:RED,shield:'ra',sr:.38,weapon:'both',lin:'#5a4630',long:2.3},
  scipione:{helm:'gen',crest:'#c0241b',body:'lor',bodyC:'#dcc27a',gold:1,cape:'#a01c16',cloth:RED,shield:'ra',sr:.36,weapon:'sword',lin:'#5a4630'},
  mercenari:{helm:'pun',helmC:'#a87f42',body:'cloth',bodyC:'#6f5a3c',cloth:'#4b3a28',shield:'rb',lin:'#4d4434'},libici:{helm:'pun',body:'lino',bodyC:'#d9ceb2',cloth:'#3d2f4c',shield:'ra',greave:'#a87f42',long:2.7},veterani:{helm:'pun',helmC:'#d2a658',crest:'#e8e1cf',body:'mail',bodyC:'#b99a5c',cloth:'#4a1c3c',shield:'rc',greave:'#b88d48',sr:.48},
+ iberi:{helm:'',body:'cloth',bodyC:'#d9cfb8',cloth:'#d9cfb8',shield:'rb',sr:.38,band:'#8c2a1c',long:1.7},
  arcieri:{helm:'',body:'cloth',bodyC:'#cbbd9e',cloth:'#cbbd9e',shield:'',weapon:'bow',band:'#5b2050'},numidi:{helm:'',body:'cloth',bodyC:'#d8cdb4',cloth:'#d8cdb4',shield:'rb',sr:.36,weapon:'spear',long:1.7},
  annibale:{helm:'pun',helmC:'#e0b862',crest:'#4c1a46',body:'mail',bodyC:'#d2a95a',gold:1,cape:'#4c1a46',cloth:'#4a1c3c',shield:'rc',sr:.38,weapon:'sword',lin:'#43352a'},
  genio:{helm:'',body:'cloth',bodyC:'#8c2a1c',cloth:'#8c2a1c',shield:'',weapon:'dolabra',band:'#3a2415'},

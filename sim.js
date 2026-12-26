@@ -16,6 +16,7 @@ const TYPES={
  veterani: {name:'Veterani',    ic:'sword',n:36,cols:9,sp:[2.3,4.0],att:1.34,def:1.32,hp:1,am:0,rg:0,mor:95,role:'reserve',info:'Le truppe d’Italia di Annibale. Non cedono facilmente.'},
  arcieri:  {name:'Arcieri',     ic:'jav',  n:24,cols:12,sp:[2.8,4.8],att:.45,def:.4,hp:1,am:14,rg:46,mor:56,role:'light',bow:1,info:'Lunga gittata. Inutili contro la testuggine.'},
  numidi:   {name:'Numidi',      ic:'horse',n:20,cols:7,sp:[5.4,10.5],att:1.08,def:.9,hp:1.6,am:3,rg:20,mor:78,role:'cav',cav:1,info:'Cavalieri veloci: girano sui fianchi e colpiscono alle spalle.'},
+ iberi:    {name:'Alleati iberici',ic:'sword',n:40,cols:10,sp:[2.6,4.4],att:1.06,def:.92,hp:1,am:1,rg:16,mor:66,role:'front',info:'Guerrieri spagnoli con la falcata. Veloci e irruenti, meno saldi delle legioni.'},
  elefanti: {name:'Elefanti',    ic:'eleph',n:4,cols:4,sp:[2.6,5.4],att:3,def:2.2,hp:25,am:60,rg:38,mor:90,role:'ele',ele:1,bow:1,info:'Travolgono le linee chiuse. Feriti, impazziscono e calpestano tutti.'},
  annibale: {name:'Annibale',    ic:'eagle',n:9,cols:5,sp:[5,9.5],att:1.6,def:1.5,hp:2.6,am:0,rg:0,mor:100,role:'gen',cav:1,gen:1,info:'Il comandante e la sua scorta. Rincuora chi gli sta vicino.'}
 };
@@ -24,6 +25,9 @@ const SCEN={
   roma:{astati:3,principi:3,triari:2,veliti:2,equiti:3,scipione:1},cart:{elefanti:2,mercenari:3,libici:3,veterani:2,arcieri:1,numidi:2,annibale:1}},
  canne:{name:'Canne',year:'216 a.C.',gen:'Varrone',text:'Roma ha più fanti, Cartagine più cavalli. Qui nacque il doppio accerchiamento.',
   roma:{astati:4,principi:4,triari:2,veliti:2,equiti:1,scipione:1},cart:{mercenari:4,libici:2,veterani:2,arcieri:2,numidi:4,annibale:1}},
+ baecula:{name:'Baecula',year:'208 a.C.',gen:'Scipione',pun:'Asdrubale',hid:1,text:'',roma:{astati:3,scipione:1},cart:{mercenari:3,annibale:1}},
+ ilipa:{name:'Ilipa',year:'206 a.C.',gen:'Scipione',pun:'Asdrubale Gisgone',hid:1,text:'',roma:{astati:3,scipione:1},cart:{mercenari:3,annibale:1}},
+ campi:{name:'Campi Magni',year:'203 a.C.',gen:'Scipione',pun:'Asdrubale Gisgone',hid:1,text:'',roma:{astati:3,scipione:1},cart:{mercenari:3,annibale:1}},
  trasimeno:{name:'Trasimeno',year:'217 a.C.',gen:'Flaminio',ambush:1,lake:1,text:'All’alba, nella nebbia, i Romani marciano in colonna lungo il lago. Annibale li aspetta.',
   roma:{veliti:2,astati:4,principi:3,equiti:1,triari:2,scipione:1},cart:{mercenari:3,libici:3,veterani:1,arcieri:2,numidi:3,annibale:1}},
  trebbia:{name:'Trebbia',year:'218 a.C.',gen:'Sempronio',text:'Inverno, terreno gelato. Forze pari, pochi elefanti e ali scoperte.',
@@ -47,7 +51,7 @@ const STRATS={
 const LIM={x:92,z:104};
 
 class Battle{
- constructor({scen='zama',player='roma',diff=1,army=null,enemy=null,ease=1}={}){
+ constructor({scen='zama',player='roma',diff=1,army=null,enemy=null,ease=1,bon={}}={}){
   this.ease=ease;
   this.limR=SCEN[scen].lake?54:LIM.x;
   this.t=0;this.scen=scen;this.player=player;this.ai=player==='roma'?'cart':'roma';this.diff=diff;
@@ -56,6 +60,8 @@ class Battle{
   this.G=3;this.W=100;this.head=new Int32Array(this.W*this.W);this.next=new Int32Array(1200);
   for(const side of ['roma','cart'])this.deploy(side,side===player?army||SCEN[scen][side]:enemy||SCEN[scen][side]);
   this.start={};for(const s of ['roma','cart'])this.start[s]=this.count(s);
+  // vantaggi della campagna: ordini al campo e situazione storica
+  if(bon.ai)this.strat[this.ai]=bon.ai;for(const u of this.units){if(u.side===player){if(bon.mor){u.mor=Math.min(100,u.mor+bon.mor)}if(bon.am&&u.am&&!u.T.ele)u.am+=bon.am;if(bon.att)u.T={...u.T,att:u.T.att*bon.att}}else if(bon.est){u.st=bon.est}}
   this.tick('roma');this.tick('cart');
  }
  fz(side){return side===this.player?-1:1} // verso di marcia
@@ -76,7 +82,7 @@ class Battle{
  }
  addUnit(side,type,x,z,dir,col,cnt,xp=0){
   let T=TYPES[type];const N=Math.max(1,Math.min(T.n,cnt??T.n));
-  if(type==='scipione')T={...T,name:SCEN[this.scen].gen};
+  if(type==='scipione')T={...T,name:SCEN[this.scen].gen};if(type==='annibale'&&SCEN[this.scen].pun)T={...T,name:SCEN[this.scen].pun};
   if(xp)T={...T,att:T.att*(1+.07*xp),def:T.def*(1+.06*xp),mor:Math.min(100,T.mor+5*xp)};
   const u={id:this.units.length,side,type,T,x,z,dir,col,cx:x,cz:z,n0:T.n,start:N,xp,men:[],form:'linea',order:{k:'hold'},auto:true,
    mor:T.mor,st:100,am:T.am,state:'ok',contact:0,flank:0,charge:0,vol:0,loss:0,hx:x,hz:z,run:false,moving:0,kills:0,lvl:0};
@@ -207,7 +213,7 @@ class Battle{
   const a=this.ai,p=this.player,S=this.strat[a],dw=this.t-this.lastAi;let n=null;
   const A=this.live(a),P=this.live(p);if(!A.length||!P.length)return;
   const mor=A.reduce((s,u)=>s+u.mor,0)/A.length,cont=A.filter(u=>u.contact>0).length,cv=l=>l.filter(u=>u.T.cav&&!u.T.gen).reduce((s,u)=>s+u.men.length,0),pe=P.some(u=>u.T.ele);
-  if(this.rally[a]<=0&&(mor<46||this.units.filter(u=>u.side===a&&u.state==='rout'&&u.men.length>u.n0*.3).length>1)){this.cmdRally(a);this.ev.push({k:'msg',side:a,m:(a==='cart'?'Annibale':SCEN[this.scen].gen)+' rincuora i suoi'})}
+  if(this.rally[a]<=0&&(mor<46||this.units.filter(u=>u.side===a&&u.state==='rout'&&u.men.length>u.n0*.3).length>1)){this.cmdRally(a);this.ev.push({k:'msg',side:a,m:(a==='cart'?SCEN[this.scen].pun||'Annibale':SCEN[this.scen].gen)+' rincuora i suoi'})}
   if(dw<(this.diff>1?24:38))return;
   if(a==='roma'&&pe&&S!=='varchi')n='varchi';
   else if(a==='roma'&&!pe&&S==='varchi')n='linea';
