@@ -108,7 +108,7 @@ body.fp #feed{padding-top:74px}
 <style>
 .scr{position:fixed;inset:0;display:flex;overflow-y:auto;touch-action:pan-y;padding:20px 18px max(20px,env(safe-area-inset-bottom))}
 #menu{background:linear-gradient(180deg,#1c0d06b0 0,#1c0d0630 34%,#1c0d06d8 74%)}
-#menu .in{margin:auto auto 0;width:min(560px,100%);display:grid;gap:11px}#menu h2{font-size:18px;margin-top:4px}#mScn{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row}#bCamp{text-align:left;padding:11px 16px;border-radius:8px;background:#56204c;box-shadow:inset 0 0 0 2px #e0b05a}#bCamp strong{display:block;font:800 20px/1.15 Cinzel,serif}#bCamp small{font-size:16px;color:#ecd9e4}
+#menu .in{margin:auto auto 0;width:min(560px,100%);display:grid;gap:11px}#menu h2{font-size:18px;margin-top:4px}#mScn{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row}#bCas{text-align:left;padding:9px 16px;border-radius:8px;background:#6b2a17;box-shadow:inset 0 0 0 1px #e0b05a99}#bCas strong{display:block;font-size:17px;font-weight:800}#bCas small{font-size:15px;color:var(--dim)}#bCamp{text-align:left;padding:11px 16px;border-radius:8px;background:#56204c;box-shadow:inset 0 0 0 2px #e0b05a}#bCamp strong{display:block;font:800 20px/1.15 Cinzel,serif}#bCamp small{font-size:16px;color:#ecd9e4}
 #menu h1{font-size:clamp(32px,9.6vw,68px);font-weight:800;text-shadow:0 3px 18px #000a}
 #menu p{margin:0;font-size:17px}#menu #cred{font-size:13px;color:var(--dim)}#cred a{color:inherit}.duo{display:grid;grid-template-columns:1fr 1fr;gap:6px}#menu #dTxt{font-size:15px;color:var(--dim);margin-top:-6px}.duo button{min-height:46px;border-radius:8px;background:#2a1a12e8;font-weight:700;box-shadow:inset 0 0 0 1px #ffffff30}#menu #tMsg{font-size:15px}#tMsg:empty{display:none}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
@@ -129,7 +129,7 @@ body.fp #feed{padding-top:74px}
 #load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#6b2015;gap:10px;z-index:9}#load h1{font-size:40px}
 </style>
 <div id="menu" class="scr" hidden><div class="in"><h1>Roma contro Cartagine</h1><button id="bCamp"><strong>Campagna di Annibale</strong><small id="campS"></small></button><h2>Battaglia singola</h2><p id="mTxt"></p>
- <div class="seg" id="mScn"></div><div class="seg" id="mSide"></div><div class="seg" id="mDif"></div><p id="dTxt"></p><button class="go" id="bGo">Schiera l’esercito</button><div class="duo"><button id="bLearn">Impara a giocare</button><button id="bTest">Prova audio</button></div><p id="tMsg" role="status"></p><p id="cred">Suoni di battaglia: <a href="http://www.wildfiregames.com/">0 A.D., Wildfire Games</a>, licenza <a href="http://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, modificati.</p></div></div>
+ <div class="seg" id="mScn"></div><div class="seg" id="mSide"></div><div class="seg" id="mDif"></div><p id="dTxt"></p><button class="go" id="bGo">Schiera l’esercito</button><button id="bCas"><strong>Parti dall’accampamento</strong><small>Guarda le legioni costruirlo, poi combatti</small></button><div class="duo"><button id="bLearn">Impara a giocare</button><button id="bTest">Prova audio</button></div><p id="tMsg" role="status"></p><p id="cred">Suoni di battaglia: <a href="http://www.wildfiregames.com/">0 A.D., Wildfire Games</a>, licenza <a href="http://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, modificati.</p></div></div>
 <style>
 #camp{background:linear-gradient(180deg,#1c0d06a8,#1c0d06e0 46%)}
 #camp .in{margin:auto;width:min(620px,100%);display:grid;gap:13px}
@@ -146,6 +146,15 @@ body.fp #feed{padding-top:74px}
 #camp .duo button{background:#0000005c;border-radius:8px;font-weight:700;padding:6px;box-shadow:inset 0 0 0 1px #ffffff30}
 </style>
 <div id="camp" class="scr" hidden><div class="in"><ol id="cmPath"></ol><div><p id="cmW"></p><h2 id="cmT"></h2></div><p id="cmP"></p><p id="cmI"></p><div id="cmRw"></div><button class="go" id="bCGo">Alla battaglia</button><h3>Il tuo esercito<span id="cmN"></span></h3><ul id="cmA"></ul><div class="duo"><button id="bCMenu">Torna al menu</button><button id="bCNew"></button></div></div></div>
+<style>
+#cas{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:760px;background:#54100bf2;border-top:3px solid var(--gold);padding:10px 14px max(12px,env(safe-area-inset-bottom));display:grid;gap:9px}#cas[hidden]{display:none}
+#cas h2{font-size:23px;display:flex;justify-content:space-between;align-items:baseline}#csN{font:700 15px "Alegreya Sans",sans-serif;color:var(--dim)}#csP{margin:0;font-size:17px;line-height:1.3}@media(max-width:500px){#csP{min-height:6.5em}}
+#csD{display:grid;grid-auto-flow:column;gap:4px}#csD button{height:26px;display:grid;align-items:center}#csD button::after{content:"";height:7px;border-radius:4px;background:#ffffff35}#csD .ok::after{background:#e0b05a}#csD .now::after{background:#fff}
+#csB{display:grid;grid-template-columns:repeat(3,auto) 1fr;gap:6px}#csB button{min-height:46px;border-radius:8px;padding:0 13px;background:#00000048;font-weight:700;box-shadow:inset 0 0 0 1px #ffffff2a}#csB #csG{background:var(--gold);color:#331405;font-weight:800}
+#csX{position:fixed;left:10px;top:10px;min-height:44px;padding:0 14px;border-radius:8px;background:var(--pan);font-weight:700}
+@media(max-height:480px){#cas{left:auto;right:10px;bottom:10px;width:min(370px,45vw);border-radius:10px;border:2px solid var(--gold)}#csP{font-size:15px;min-height:0}#cas h2{font-size:18px}#csB button{padding:0 9px;font-size:14px}}
+</style>
+<div id="cas" hidden><button id="csX">Menu</button><h2><span id="csT"></span><span id="csN"></span></h2><p id="csP"></p><div id="csD"></div><div id="csB"><button id="csS">Ferma</button><button id="csV" aria-label="Velocità">1×</button><button id="csF">Avanti</button><button id="csG">Alla battaglia</button></div></div>
 <div id="sheet" class="scr" hidden><div class="box"><h2 id="shT">Scegli la strategia</h2><p id="shP"></p><div id="cards"></div><button class="alt" id="bCls">Torna alla battaglia</button></div></div>
 <div id="end" class="scr" hidden><div class="box"><h2 id="eT"></h2><p id="eP"></p><table id="eTab"></table><button class="go" id="bAgain">Rivincita</button><button class="alt" id="bMenu">Cambia battaglia</button></div></div>
 <style>
@@ -158,5 +167,5 @@ body.fp #feed{padding-top:74px}
 <div id="load"><h1>Roma contro Cartagine</h1><p id="loadP">Le legioni prendono posizione…</p></div>
 
 <script src="three.min.js"></script>
-<script src="sim.js?v=6"></script><script src="campaign.js?v=6"></script><script src="models.js?v=6"></script><script src="audio.js?v=6"></script><script src="main.js?v=6"></script><script src="sounds.js?v=6"></script>
+<script src="sim.js?v=7"></script><script src="campaign.js?v=7"></script><script src="models.js?v=7"></script><script src="castra.js?v=7"></script><script src="audio.js?v=7"></script><script src="main.js?v=7"></script><script src="sounds.js?v=7"></script>
 </body></html>

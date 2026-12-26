@@ -62,6 +62,7 @@ function soldier(o,hi){
  // armi
  if(weapon==='both'||weapon==='sword'){B.add(box(.05,.012,.52),{part:7,c:'#dfe2e4',m:1,r:.22,pos:[-.27,.85,.36]});B.add(box(.11,.045,.035),{part:7,c:'#7b5a2c',pos:[-.27,.85,.085]});B.add(sph(.03,6,5),{part:7,c:'#c79a4a',m:.8,r:.4,pos:[-.27,.85,-.07]})}
  if(weapon==='both'||weapon==='spear'){const L=o.long||2.0;B.add(cyl(.015,.017,L,5),{part:8,c:'#6d4a29',rot:[PI/2,0,0],pos:[-.27,.85,.12]});B.add(new V.ConeGeometry(.034,.26,5),{part:8,c:'#d7dadc',m:1,r:.25,rot:[PI/2,0,0],pos:[-.27,.85,.12+L/2+.1],s:[1,1,.5]})}
+ if(weapon==='dolabra'){B.add(cyl(.019,.021,.95,6),{part:7,c:'#7a5330',rot:[PI/2,0,0],pos:[-.27,.85,.3]});B.add(box(.035,.4,.06),{part:7,c:'#8b8780',m:.9,r:.45,pos:[-.27,.83,.74],rot:[.12,0,0]});B.add(box(.09,.05,.11),{part:7,c:'#8b8780',m:.9,r:.45,pos:[-.27,.98,.74]})}
  if(weapon==='bow'){B.add(new V.TorusGeometry(.55,.016,5,hi?14:7,2.2),{part:14,c:'#5a3518',rot:[0,PI/2,0],pos:[.27,.85,-.32],fn:null})}
  // testa
  B.add(cyl(.055,.07,.12,S),{part:12,c:sk,pos:[0,1.49,0]});B.add(sph(.108,hi?14:7,hi?11:5),{part:12,reg:'face',pos:[0,1.63,0],s:[.9,1.14,1],rot:[0,0,0]});
@@ -89,6 +90,8 @@ function horse(hi,c){const B=new Build(),S=hi?10:6,k={c,reg:'horse',r:.62};
  B.add(new V.ConeGeometry(.1,.85,6),{c:'#17100b',reg:'feath',part:7,pos:[0,1.02,-.88],rot:[.18,0,0],r:1,pv:[1.4,-.75,0,0]});
  for(const [x,z,p] of [[.15,.5,0],[-.15,.5,.5],[.15,-.56,PI],[-.15,-.56,PI+.5]]){const v=[1.12,z,.62,p];B.add(cyl(.115,.06,.56,S),{...k,part:1,pos:[x,.88,z],pv:v});B.add(cyl(.052,.04,.52,S),{...k,part:2,pos:[x,.34,z],pv:v});B.add(cyl(.05,.07,.1,S),{c:'#1a130d',part:2,pos:[x,.05,z+.015],pv:v})}
  B.add(cyl(.335,.345,.62,12,true,-PI/2-.2,PI+.4),{c:'#7a2218',reg:'cloth',pos:[0,1.2,-.05],rot:[-PI/2,0,0],s:[.92,1,1.06]});return B}
+// carico dei muli: tende arrotolate, pali e sacchi
+function soma(){const B=new Build();for(const x of [-1,1]){B.add(cyl(.2,.2,1.15,9),{c:'#b8946a',reg:'cloth',rot:[PI/2,0,0],pos:[x*.42,1.3,-.05]});B.add(sph(.19,8,6),{c:'#8a6f4c',pos:[x*.36,1.02,-.05],s:[1,1.1,1.5]});for(let i=0;i<3;i++)B.add(cyl(.03,.03,1.8,5),{c:'#7d5834',rot:[PI/2,0,0],pos:[x*(.2+i*.07),1.58+i*.03,-.05]})}B.add(box(.75,.05,.5),{c:'#6b3a20',pos:[0,1.54,-.05]});return B}
 function elephant(hi){const B=new Build(),S=hi?14:8,k={c:'#6d6259',reg:'skin',r:.92},hp=[2.45,1.35,0,0];
  B.add(sph(1,hi?22:12,hi?14:8),{...k,rep:3,pos:[0,2.1,-.05],s:[.88,.98,1.6]});B.add(sph(1,S,8),{...k,pos:[0,2.0,-1.0],s:[.82,.98,.8]});B.add(sph(1,S,8),{...k,pos:[0,2.2,.95],s:[.76,.9,.75]});
  B.add(sph(1,hi?18:9,10),{...k,rep:2,part:3,pos:[0,2.62,1.95],s:[.55,.66,.62],pv:hp});for(const x of [-.2,.2])B.add(sph(1,10,8),{...k,part:3,pos:[x,3.02,1.85],s:[.3,.28,.36],pv:hp});B.add(cyl(.34,.42,.5,S),{...k,part:3,pos:[0,2.35,2.3],rot:[.9,0,0],pv:hp});
@@ -167,6 +170,7 @@ const RED='#8e1d15',LOOK={
  mercenari:{helm:'pun',helmC:'#a87f42',body:'cloth',bodyC:'#6f5a3c',cloth:'#4b3a28',shield:'rb',lin:'#4d4434'},libici:{helm:'pun',body:'lino',bodyC:'#d9ceb2',cloth:'#3d2f4c',shield:'ra',greave:'#a87f42',long:2.7},veterani:{helm:'pun',helmC:'#d2a658',crest:'#e8e1cf',body:'mail',bodyC:'#b99a5c',cloth:'#4a1c3c',shield:'rc',greave:'#b88d48',sr:.48},
  arcieri:{helm:'',body:'cloth',bodyC:'#cbbd9e',cloth:'#cbbd9e',shield:'',weapon:'bow',band:'#5b2050'},numidi:{helm:'',body:'cloth',bodyC:'#d8cdb4',cloth:'#d8cdb4',shield:'rb',sr:.36,weapon:'spear',long:1.7},
  annibale:{helm:'pun',helmC:'#e0b862',crest:'#4c1a46',body:'mail',bodyC:'#d2a95a',gold:1,cape:'#4c1a46',cloth:'#4a1c3c',shield:'rc',sr:.38,weapon:'sword',lin:'#43352a'},
+ genio:{helm:'',body:'cloth',bodyC:'#8c2a1c',cloth:'#8c2a1c',shield:'',weapon:'dolabra',band:'#3a2415'},
  torre:{helm:'pun',body:'lino',bodyC:'#a08c66',cloth:'#5a2030',shield:'',weapon:'bow'}};
 // braccia, gladio e scudo visti in prima persona
 function hands(o,tex){const G=new V.Group(),R=new V.Group(),L=new V.Group(),sk='#b8805a',mat=(m,r)=>new V.MeshStandardMaterial({map:tex,vertexColors:true,metalness:m,roughness:r,side:V.DoubleSide,bumpMap:tex,bumpScale:.3}),add=(g,b,m,r)=>{const q=new V.Mesh(b.plain(),mat(m,r));g.add(q);return q};
@@ -181,5 +185,5 @@ function hands(o,tex){const G=new V.Group(),R=new V.Group(),L=new V.Group(),sk='
  const D=new V.Group();if(o.shield==='scut'||o.shield===undefined){const s=new Build();s.add(cyl(.55,.55,1.06,24,true,-.64,1.28),{reg:'wood',c:'#a88a66',pos:[0,0,-.545]});s.add(cyl(.556,.556,1.06,24,true,-.64,1.28),{reg:'scut',pos:[0,0,-.55]});add(D,s,0,.6);const e=new Build();for(const y of [-.53,.53])e.add(cyl(.562,.562,.035,24,true,-.645,1.29),{c:'#c79d52',pos:[0,y,-.55]});for(const x of [-1,1])e.add(box(.022,1.07,.022),{c:'#c79d52',pos:[Math.sin(.64)*.556*x,0,Math.cos(.64)*.556-.55]});e.add(box(.5,.03,.012),{c:'#8d8472',pos:[0,0,-.03]});add(D,e,1,.4)}
  else{const r=.46,s=new Build(),R0=REG[o.shield||'rb'];s.add(new V.CircleGeometry(r,36),{reg:o.shield||'rb',pos:[0,0,.03]});s.add(new V.CircleGeometry(r,36),{reg:'wood',c:'#a07d56',pos:[0,0,0]});add(D,s,0,.6);const e=new Build();e.add(new V.TorusGeometry(r,.016,8,44),{c:'#c79a4a',pos:[0,0,.012]});e.add(box(.7,.03,.014),{c:'#5a3a1c',pos:[0,0,-.02]});add(D,e,.8,.4)}
  D.rotation.y=PI;L.add(D);G.add(R,L);return {G,R,L,S,PL,D}}
-window.MODELS={hands,atlas,soldier,horse,elephant,material,LOOK,uT,REG};
+window.MODELS={hands,soma,atlas,soldier,horse,elephant,material,LOOK,uT,REG};
 })();

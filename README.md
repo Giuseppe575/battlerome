@@ -6,6 +6,8 @@ Battaglia 3D in tempo reale nel browser, ambientata nelle guerre puniche. Si gui
 
 ![Elefanti cartaginesi in marcia](anteprima.jpg)
 
+Con *Parti dall'accampamento* si vedono le legioni arrivare, costruire il campo, passare la notte e mettersi in marcia prima dello scontro.
+
 ## Comandi
 
 - **Prima della battaglia:** trascina i reparti per schierarli; la posizione decide chi fa da prima linea, ricambio e riserva.
@@ -17,6 +19,7 @@ Battaglia 3D in tempo reale nel browser, ambientata nelle guerre puniche. Si gui
 - `index.html`: pagina e interfaccia
 - `sim.js`: simulazione della battaglia
 - `campaign.js`: regole della campagna
+- `castra.js`: la scena dell'accampamento romano
 - `models.js`: modelli 3D e animazioni
 - `main.js`: scena, comandi e prima persona
 - `audio.js`, `sounds.js`: audio
