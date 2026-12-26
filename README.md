@@ -19,6 +19,7 @@ Con *Parti dall'accampamento* si vedono le legioni arrivare, costruire il campo,
 - `index.html`: pagina e interfaccia
 - `sim.js`: simulazione della battaglia
 - `campaign.js`: regole delle campagne
+- `score.js`: punteggio, gradi, medaglie e sfide via link
 - `castra.js`: la scena dell'accampamento romano
 - `models.js`: modelli 3D e animazioni
 - `main.js`: scena, comandi e prima persona

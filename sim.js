@@ -59,6 +59,7 @@ class Battle{
   this.strat={roma:'linea',cart:'linea'};this.sT={roma:0,cart:0};this.rally={roma:0,cart:0};this.aiT=8;this.lastAi=0;this.autoAll=false;
   this.G=3;this.W=100;this.head=new Int32Array(this.W*this.W);this.next=new Int32Array(1200);
   for(const side of ['roma','cart'])this.deploy(side,side===player?army||SCEN[scen][side]:enemy||SCEN[scen][side]);
+  this.used={roma:[],cart:[]};this.routs={roma:0,cart:0};this.heroK=0;this.falls=0;this.eleK={roma:0,cart:0};this.genDead={};
   this.start={};for(const s of ['roma','cart'])this.start[s]=this.count(s);
   // vantaggi della campagna: ordini al campo e situazione storica
   if(bon.ai)this.strat[this.ai]=bon.ai;for(const u of this.units){if(u.side===player){if(bon.mor){u.mor=Math.min(100,u.mor+bon.mor)}if(bon.am&&u.am&&!u.T.ele)u.am+=bon.am;if(bon.att)u.T={...u.T,att:u.T.att*bon.att}}else if(bon.est){u.st=bon.est}}
@@ -153,7 +154,7 @@ class Battle{
   for(const u of this.units)if(u.side===side&&u.men.length){u.mor=Math.min(100,u.mor+26);u.st=Math.min(100,u.st+22);
    if(u.state==='rout'&&u.men.length>u.n0*.25&&!u.mad){u.state='ok';u.mor=Math.max(u.mor,48);u.x=u.cx;u.z=u.cz;u.dir=this.fz(side)>0?0:Math.PI;u.order={k:'hold'};u.auto=true;this.reform(u)}}
   this.ev.push({k:'horn',side});return true}
- setStrat(side,s){this.strat[side]=s;this.sT[side]=0;for(const u of this.units)if(u.side===side){u.auto=true;u.hx=u.cx;u.hz=u.cz;u.path=0}
+ setStrat(side,s){if(!this.used[side].includes(s))this.used[side].push(s);this.strat[side]=s;this.sT[side]=0;for(const u of this.units)if(u.side===side){u.auto=true;u.hx=u.cx;u.hz=u.cz;u.path=0}
   this.ev.push({k:'horn',side});this.tick(side)}
  // ---------- strategia d'armata ----------
  near(u,list,pen){let b=null,bd=1e9;for(const e of list){const d=Math.hypot(e.cx-u.cx,(e.cz-u.cz))+(pen?pen(e):0);if(d<bd){bd=d;b=e}}return [b,b?Math.hypot(b.cx-u.cx,b.cz-u.cz):1e9]}
@@ -298,7 +299,7 @@ class Battle{
    if(k>=1){this.land(a);A[i]=A[A.length-1];A.pop()}}}
  land(a){let b=null,bd=1.15;this.around(a.x1,a.z1,3,s=>{if(s.u.side===a.side)return;const d=Math.hypot(s.x-a.x1,s.z-a.z1)-(s.u.T.ele?1.3:s.u.T.cav?.5:0);if(d<bd){bd=d;b=s}});
   if(!b){this.ev.push({k:'ground',x:a.x1,z:a.z1});this.stuck.push(a);if(this.stuck.length>260)this.stuck.shift();return}
-  if(a.hero){this.ev.push({k:'hero',w:'pila'});this.hurt(b,b.u.T.ele?3.5:1.6,a.s,a.x0,a.z0,1);return}
+  if(a.hero){this.ev.push({k:'hero',w:'pila'});this.hurt(b,b.u.T.ele?3.5:1.6,a.s,a.x0,a.z0,1);if(b.isDead){this.heroK++;if(a.s.hero)a.s.hero.kills++}return}
   const u=b.u,F=u.form,fr=Math.cos(Math.atan2(a.x0-b.x,a.z0-b.z)-b.rot)>.2;let p=.62;if(F==='testuggine')p=.07;else if(F==='falange')p=fr?.25:.6;else if(u.T.role==='light'||u.T.cav)p=.72;else if(fr)p=.42;
   if(u.T.ele){this.hurt(b,a.pow*(a.bow?.5:this.strat[a.side]==='varchi'?2:1.7),a.s,a.x0,a.z0,1);return}
   if(Math.random()<p)this.hurt(b,a.pow*rnd(.6,1.3)/Math.sqrt(u.T.def),a.s,a.x0,a.z0,1),this.ev.push({k:'flesh',x:b.x,z:b.z});else this.ev.push({k:'block',x:b.x,z:b.z})}
@@ -363,12 +364,12 @@ class Battle{
   if(q.isDead||q.gone)return;const u=q.u;
   if(q.hero){const h=q.hero,fr=Math.cos(Math.atan2(x-q.x,z-q.z)-q.rot),big=by&&by.u.T.ele&&!shot;
    if(h.block&&fr>.1&&h.sta>4&&!big){h.sta-=shot?5:9;this.ev.push({k:'hero',w:'block',x:q.x,z:q.z});return}
-   h.life-=(big?34:shot?11:13)*Math.min(1.3,dmg+.2)*[.6,.85,1.15][this.diff];h.calm=0;this.ev.push({k:'hero',w:'hurt',a:Math.atan2(x-q.x,z-q.z)});if(h.life>0)return;q.hp=0;h.dead=1;this.ev.push({k:'hero',w:'down'})}
+   h.life-=(big?34:shot?11:13)*Math.min(1.3,dmg+.2)*[.6,.85,1.15][this.diff];h.calm=0;this.ev.push({k:'hero',w:'hurt',a:Math.atan2(x-q.x,z-q.z)});if(h.life>0)return;q.hp=0;h.dead=1;this.falls++;this.ev.push({k:'hero',w:'down'})}
   else q.hp-=dmg;
   if(u.T.ele){u.mor-=dmg*1.3;this.ev.push({k:'hit',x:q.x,z:q.z});if(!u.mad&&q.hp<u.T.hp*.4&&Math.random()<.06){u.mad=16;u.state='rout';u.mor=0;this.ev.push({k:'mad',side:u.side,x:q.x,z:q.z,u})}}
   if(q.hp<=0){q.isDead=true;q.atk=0;const a=Math.atan2(q.x-x,q.z-z);q.kx+=Math.sin(a)*(shot?.6:1.4);q.kz+=Math.cos(a)*(shot?.6:1.4);q.fd=Math.cos(a-q.rot)>0?1:-1;if(q.ky>0)q.y=.05;
-   this.dead.push(q);this.drop(q);if(by)by.u.kills++;u.loss++;u.mor-=100/u.n0*(u.state==='ok'?.72:0)*(u.flank?1.25:1);this.ev.push({k:'die',x:q.x,z:q.z,ele:u.T.ele,cav:u.T.cav});
-   if(q.lead){this.ev.push({k:'gen',side:u.side,u});for(const v of this.units)if(v.side===u.side)v.mor-=16;u.lost=1}}
+   this.dead.push(q);this.drop(q);if(u.T.ele)this.eleK[u.side]++;if(by)by.u.kills++;u.loss++;u.mor-=100/u.n0*(u.state==='ok'?.72:0)*(u.flank?1.25:1);this.ev.push({k:'die',x:q.x,z:q.z,ele:u.T.ele,cav:u.T.cav});
+   if(q.lead){this.genDead[u.side]=1;this.ev.push({k:'gen',side:u.side,u});for(const v of this.units)if(v.side===u.side)v.mor-=16;u.lost=1}}
  }
  // ---------- il giocatore in prima persona ----------
  possess(u){let b=null,bs=1e9;const f=this.live(u.side===this.player?this.ai:this.player);for(const s of u.men){const d=u.slots[s.slot]?.[2]*10+Math.abs(u.slots[s.slot]?.[0]||0);if(d<bs){bs=d;b=s}}if(!b)return null;
@@ -384,11 +385,11 @@ class Battle{
  heroSwing(){const s=this.hero,h=s&&s.hero;if(!h||s.isDead||h.cd>0||h.sta<6)return false;h.cd=.56;h.sw=.001;h.hit=0;h.sta-=7;h.alt=!h.alt;return true}
  heroHit(s){const h=s.hero;let L=[];this.around(s.x,s.z,4.6,q=>{if(q.u.side===s.u.side)return;const d=Math.hypot(q.x-s.x,q.z-s.z)-(q.u.T.ele?1.8:q.u.T.cav?.7:0),a=Math.cos(Math.atan2(q.x-s.x,q.z-s.z)-h.rot);if(d<2.5&&a>.62)L.push([d-a,q])});L.sort((a,b)=>a[0]-b[0]);
   if(!L.length)return;let i=0;for(const [,q] of L.slice(0,h.alt?1:2)){const fr=Math.cos(Math.atan2(s.x-q.x,s.z-q.z)-q.rot)>.4,shield=!q.u.T.ele&&q.u.T.role!=='light'&&fr&&Math.random()<.3;const a=h.rot;if(!q.u.T.ele){q.kx+=Math.sin(a)*(shield?2.6:3.4);q.kz+=Math.cos(a)*(shield?2.6:3.4);q.cd=Math.max(q.cd,.7)}
-   if(shield){this.ev.push({k:'hero',w:'parry',x:q.x,z:q.z});continue}this.hurt(q,q.u.T.ele?1.6:rnd(.6,1.2),s,s.x,s.z,0);i++;if(q.isDead){h.kills++;h.sta=Math.min(100,h.sta+8);s.u.mor=Math.min(100,s.u.mor+2.5);this.ev.push({k:'hero',w:'kill',x:q.x,z:q.z})}else this.ev.push({k:'hero',w:'hit',x:q.x,z:q.z})}}
+   if(shield){this.ev.push({k:'hero',w:'parry',x:q.x,z:q.z});continue}this.hurt(q,q.u.T.ele?1.6:rnd(.6,1.2),s,s.x,s.z,0);i++;if(q.isDead){h.kills++;this.heroK++;h.sta=Math.min(100,h.sta+8);s.u.mor=Math.min(100,s.u.mor+2.5);this.ev.push({k:'hero',w:'kill',x:q.x,z:q.z})}else this.ev.push({k:'hero',w:'hit',x:q.x,z:q.z})}}
  heroThrow(){const s=this.hero,h=s&&s.hero;if(!h||s.isDead||h.pila<=0||h.cd>0)return false;let b=null,bd=1e9;for(const q of this.men){if(q.u.side===s.u.side||q.isDead)continue;const dx=q.x-s.x,dz=q.z-s.z,d=Math.hypot(dx,dz);if(d>38||d<2)continue;const off=Math.abs(wrap(Math.atan2(dx,dz)-h.rot))*d;const w=q.u.T.ele?1.6:1;if(off<1.1*w+d*.07&&d+off*6<bd){bd=d+off*6;b=q}}
   h.pila--;h.cd=.7;h.thr=1;const q=b||{x:s.x+Math.sin(h.rot)*24,z:s.z+Math.cos(h.rot)*24,u:{moving:0,dir:0}};this.shots.push({s,q,x:s.x,z:s.z,y:1.7,h:1.7,t:-.18,bow:0,side:s.u.side,pow:1.6,hero:1});return true}
  drop(s){const u=s.u,m=u.men,i=m.indexOf(s);if(i<0)return;m.splice(i,1);let l=null;for(const q of m)if(!l||q.slot>l.slot)l=q;if(l&&l.slot>s.slot)l.slot=s.slot}
- rout(u){u.state='rout';u.mor=Math.min(u.mor,10);this.ev.push({k:'rout',u,side:u.side});
+ rout(u){u.state='rout';this.routs[u.side]++;u.mor=Math.min(u.mor,10);this.ev.push({k:'rout',u,side:u.side});
   if(u.T.ele){u.mad=14}
   for(const v of this.units)if(v!==u&&v.side===u.side&&v.state==='ok'&&Math.hypot(v.cx-u.cx,v.cz-u.cz)<26)v.mor-=v.T.role==='reserve'?2:4}
 }
