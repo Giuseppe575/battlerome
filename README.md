@@ -1,1 +1,25 @@
-# battlerome
+# Roma contro Cartagine
+
+Battaglia 3D in tempo reale nel browser, ambientata nelle guerre puniche. Si guidano le legioni di Roma o l'armata di Annibale a Zama, Canne e Trebbia, cambiando strategia durante lo scontro o combattendo in prima persona.
+
+**Gioca:** https://giuseppe575.github.io/battlerome/
+
+![Elefanti cartaginesi in marcia](anteprima.jpg)
+
+## Comandi
+
+- **Telefono:** tocca un reparto, poi il terreno per muoverlo o un nemico per attaccarlo. Due dita per zoom e rotazione. *Combatti* passa in prima persona.
+- **Computer, prima persona:** WASD per muoversi, Maiusc per correre, mouse per guardare, clic per colpire, tasto destro per parare, F per lanciare.
+
+## File
+
+- `index.html`: pagina e interfaccia
+- `sim.js`: simulazione della battaglia
+- `models.js`: modelli 3D e animazioni
+- `main.js`: scena, comandi e prima persona
+- `audio.js`, `sounds.js`: audio
+
+## Crediti
+
+- Suoni: [0 A.D., Wildfire Games](http://www.wildfiregames.com/), licenza [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/). Tagliati, filtrati, normalizzati e mescolati; il file `sounds.js` resta sotto la stessa licenza.
+- Grafica 3D: [three.js](https://threejs.org), licenza MIT (`LICENSE-three.txt`).
