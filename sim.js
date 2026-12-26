@@ -87,6 +87,24 @@ class Battle{
   }
   return u;
  }
+ // ---------- schieramento prima della battaglia ----------
+ zone(x,z){const f=-this.fz(this.player),am=SCEN[this.scen].ambush&&this.player==='cart';x=clamp(x,-LIM.x+7,this.limR-8);z*=f;z=clamp(z,am&&x<-38?-84:27,98);return [x,z*f]}
+ place(u,x,z){[x,z]=this.zone(x,z);const f=this.fz(u.side);u.dir=z*-f<20?Math.PI/2:f>0?0:Math.PI;u.x=u.cx=u.hx=x;u.z=u.cz=u.hz=z;for(const m of u.men){const p=this.slotPos(u,m.slot);m.x=p[0]+(m.r-.5)*.35;m.z=p[1]+(m.r*7%1-.5)*.35;m.rot=u.dir}u.order={k:'hold',dir:u.dir}}
+ onto(u,x,z){let b=null,bd=1;for(const v of this.units){if(v===u||v.side!==u.side)continue;const d=Math.max(Math.abs(v.x-x)/11,Math.abs(v.z-z)/8);if(d<bd){bd=d;b=v}}return b}
+ mark0(){for(const u of this.units)if(u.x0===undefined){u.x0=u.x;u.z0=u.z;u.T0=u.T}}
+ preset(k){const f=-this.fz(this.player),U=this.units.filter(u=>u.side===this.player);if(k==='auto'){for(const u of U)this.place(u,u.x0,u.z0);return}
+  const by=r=>U.filter(u=>r.includes(u.T0.role)),inf=['front','second','reserve'].flatMap(r=>by([r])),n=inf.length,cv=by(['cav']),mid=(this.limR-LIM.x)/2,av=this.limR+LIM.x-46;let w=0;
+  const per=k==='larga'?Math.max(3,Math.ceil(n*.62)):3,sp=Math.min(14.5,av/per);
+  inf.forEach((u,i)=>{const r=i/per|0,c=i%per,m=Math.min(per,n-r*per);const x=mid+(c-(m-1)/2)*sp;w=Math.max(w,Math.abs(x-mid));this.place(u,x,f*(42+r*13))});
+  if(!SCEN[this.scen].ambush)cv.forEach((u,i)=>{const s=i%2?-1:1,q=i>>1;this.place(u,mid+s*Math.min(w+20+(q%2)*15,(this.limR+LIM.x)/2-8),f*(44+(q>>1)*18+(q%2)*5))});
+  for(const u of U)if(!inf.includes(u)&&!cv.includes(u))this.place(u,u.x0,u.T0.gen?f*Math.min(96,42+Math.ceil(n/per)*13+12):u.z0)}
+ // la posizione decide il compito: davanti prima linea, dietro ricambio e riserva
+ settle(){const f=-this.fz(this.player),U=this.units.filter(u=>u.side===this.player),L=U.filter(u=>['front','second','reserve'].includes(u.T0.role));if(!L.length)return;const z0=Math.min(...L.map(u=>u.z*f));
+  for(const u of L){const d=u.z*f-z0;u.T={...u.T0,role:d<9?'front':d<23?'second':'reserve'};u.col=u.x/14.5}
+  for(const u of U){if(u.T0.cav&&!u.T0.gen)u.col=(Math.sign(u.x-(this.limR-LIM.x)/2)||1)*3;if(u.T0.role==='light')u.col=u.x/20}
+  // il nemico vede il fronte e, se è molto largo, porta avanti la seconda linea per non farsi avvolgere
+  const E=this.units.filter(u=>u.side===this.ai),ef=E.filter(u=>u.T0.role==='front').length;let need=Math.max(0,L.filter(u=>u.T.role==='front').length-ef);this.wide=0;for(const u of E.filter(u=>u.T0.role==='second').sort((a,b)=>Math.abs(b.x0)-Math.abs(a.x0))){const go=need-->0;u.T=go?{...u.T0,role:'front'}:u.T0;const s=Math.sign(u.x0)||(this.wide%2?-1:1);if(go)this.wide++;this.place0(u,go?clamp(s*(ef*7.25+7+((this.wide-1)>>1)*14.5),-LIM.x+8,this.limR-8):u.x0,go?-this.fz(this.ai)*46:u.z0)}}
+ place0(u,x,z){if(SCEN[this.scen].ambush){return}for(const m of u.men){m.x+=x-u.x;m.z+=z-u.z}u.x=u.cx=u.hx=x;u.z=u.cz=u.hz=z;u.col=x/14.5}
  slots(u,n){
   const T=u.T,o=[];let c=T.cols,sx=1.15,sz=1.4;
   if(T.ele){sx=8.5;sz=9}else if(T.cav){sx=1.9;sz=3}else if(T.role==='light'){sx=1.9;sz=2.2}
@@ -146,7 +164,7 @@ class Battle{
    if(u.hero){const h=u.hero;if(h.follow){const [e,d]=this.near({cx:h.x,cz:h.z},foe);if(d<15)atk(u,e);else{const x=h.x-Math.sin(h.rot)*1.5,z=h.z-Math.cos(h.rot)*1.5;if(Math.hypot(x-u.x,z-u.z)>4)u.order={k:'move',x:clamp(x,-LIM.x,LIM.x),z:clamp(z,-LIM.z,LIM.z),run:h.mv>.8,dir:h.rot}}continue}}
    if(!u.auto)continue;const r=u.T.role;const [ne,nd]=this.near(u,foe,e=>e.T.gen?15:0);
    if(r!=='gen'&&!(r==='light'&&u.am>0)&&(foe.length<=3||own.length<=3||this.t>540)){this.setForm(u,'linea');atk(u,ne);continue}const eleNear=ele.some(e=>Math.hypot(e.cx-u.cx,e.cz-u.cz)<34&&(u.cz-e.cz)*f<6);
-   if(r==='gen'){const z=fzm-f*(S==='ritirata'?26:34);if(nd<13)atk(u,ne);else go(u,0,z,Math.abs(z-u.cz)>25);continue}
+   if(r==='gen'){const z=fzm-f*(S==='ritirata'?26:34);if(nd<13)atk(u,ne);else go(u,u.hx,z,Math.abs(z-u.cz)>25);continue}
    if(r==='ele'){if(S==='ritirata')go(u,u.hx,u.hz-f*25,true);else if(S==='difesa'){if(nd<26)atk(u,ne);else go(u,u.hx,u.hz)}else atk(u,this.near(u,inf.length?inf:foe,e=>e.T.role==='light'?12:0)[0]);continue}
    if(r==='light'){
     const tl=ele.length&&u.T.type!=='x'?ele.concat(inf):inf.length?inf:foe;const [t,d]=this.near(u,tl,e=>e.T.ele?-14:0);
@@ -169,7 +187,7 @@ class Battle{
     if(nd<9)atk(u,ne,false);else go(u,u.hx,u.hz);continue}
    if(S==='varchi'){const any=eleNear;this.setForm(u,any?'varchi':'linea');const nn=this.near(u,inf.length?inf:foe);
     if(!any){if(line===0||nn[1]<18)atk(u,nn[0])}else if(nd<9&&!ne.T.ele)atk(u,ne,false);else if(!u.contact)this.setOrder(u,{k:'hold',dir:f>0?0:Math.PI});if(any||line===0)continue}
-   if(S==='canne'){const wing=maxc>0&&Math.abs(u.col)>=maxc&&line===0||line===1;
+   if(S==='canne'){const wing=maxc>0&&Math.abs(u.col)>=maxc-.6&&line===0||line===1;
     this.setForm(u,eleNear?'varchi':!wing&&line===0&&(!u.contact||u.side==='cart')?'testuggine':'linea');
     if(wing){if(u.order.k==='atk'&&u.order.path&&u.order.t.state==='ok')continue;const sg=Math.sign(u.col)||(u.id%2?1:-1);
      const [t]=this.near(u,inf.length?inf:foe,e=>-sg*(e.cx-ex)*.6);
@@ -221,10 +239,10 @@ class Battle{
   const T=u.T,m=u.men,n=m.length;let cx=0,cz=0,en=0;for(const s of m){cx+=s.x;cz+=s.z;if(s.tg&&s.inR)en++}
   u.cx=cx/n;u.cz=cz/n;u.contact=en?1.2:Math.max(0,u.contact-dt);u.flank=Math.max(0,u.flank-dt);u.charge=Math.max(0,u.charge-dt);u.vol-=dt;
   // morale
-  let d=u.contact?.12:1.3;const enemies=this.units;
+  let d=u.contact?.12:1.3,sup=0;const enemies=this.units;
   if(u.flank>0&&u.contact)d-=1.1;if(u.st<20)d-=.5;
   for(const v of enemies){if(!v.men.length)continue;const q=Math.abs(v.cx-u.cx)+Math.abs(v.cz-u.cz);if(q>34)continue;
-   if(v.side===u.side){if(v.T.gen&&v!==u&&v.state==='ok')d+=1}else if(v.T.ele&&q<17&&!T.ele&&!T.spear&&u.form!=='varchi')d-=1.3}
+   if(v.side===u.side){if(v.T.gen&&v!==u&&v.state==='ok')d+=1;if(v!==u&&!v.contact&&u.contact&&q<22&&v.state==='ok'&&!v.T.gen&&v.T.role!=='light'&&!sup){sup=1;d+=.55}}else if(v.T.ele&&q<17&&!T.ele&&!T.spear&&u.form!=='varchi')d-=1.3}
   u.mor=clamp(u.mor+d*dt,0,Math.max(T.mor,u.mor));
   if(u.state==='ok'&&u.mor<14&&!T.gen||u.state==='ok'&&n<=u.n0*.12&&!T.gen&&!T.ele)this.rout(u);
   {const bad=u.state==='ok'&&u.contact>0&&(u.mor<38||n<u.n0*.5&&u.mor<62||u.flank>0&&u.mor<52);if(bad&&!u.sos){u.sos=1;if(u.side===this.player&&this.t-(u.sosT??-99)>25){u.sosT=this.t;this.ev.push({k:'sos',u})}}else if(u.sos&&(u.state!=='ok'||!u.contact&&u.mor>44||u.mor>60))u.sos=0}
