@@ -7,7 +7,11 @@
 <meta property="og:description" content="Battaglia 3D in tempo reale: guida Roma o Cartagine a Zama, Canne e Trebbia, anche in prima persona.">
 <meta property="og:image" content="https://giuseppe575.github.io/battlerome/anteprima.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya+Sans:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="caratteri/caratteri.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icone/icona-192.png">
+<link rel="apple-touch-icon" href="icone/icona-180.png">
+<meta name="theme-color" content="#1c0d06"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Roma-Cartagine">
 <style>
 :root{color-scheme:dark;--fac:#7a1a12;--fac2:#54100b;--gold:#e0b05a;--ink:#f7ecd6;--dim:#d8c3a2;--pan:#241610f0}
 .cart{--fac:#56204c;--fac2:#381231}
@@ -129,7 +133,7 @@ body.fp #feed{padding-top:74px}
 #load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#6b2015;gap:10px;z-index:9}#load h1{font-size:40px}
 </style>
 <div id="menu" class="scr" hidden><div class="in"><h1>Roma contro Cartagine</h1><button id="bProf" aria-label="Il tuo grado e le medaglie"><svg viewBox="0 0 48 40"><g fill="currentColor"><ellipse cx="18" cy="35" rx="3" ry="6.4" transform="rotate(-38 18 35)"/><ellipse cx="11" cy="30" rx="3" ry="6.4" transform="rotate(-67 11 30)"/><ellipse cx="7" cy="21" rx="3" ry="6.4" transform="rotate(-95 7 21)"/><ellipse cx="9" cy="12" rx="3" ry="6.4" transform="rotate(-124 9 12)"/><ellipse cx="16" cy="6" rx="3" ry="6.4" transform="rotate(-152 16 6)"/><ellipse cx="30" cy="35" rx="3" ry="6.4" transform="rotate(38 30 35)"/><ellipse cx="37" cy="30" rx="3" ry="6.4" transform="rotate(67 37 30)"/><ellipse cx="41" cy="21" rx="3" ry="6.4" transform="rotate(95 41 21)"/><ellipse cx="39" cy="12" rx="3" ry="6.4" transform="rotate(124 39 12)"/><ellipse cx="32" cy="6" rx="3" ry="6.4" transform="rotate(152 32 6)"/></g></svg><span><span id="pfR"></span><span id="pfX"></span></span><span id="pfM"></span><span class="xb" id="pfB"></span></button><h2>Campagne</h2><div class="duo2"><button id="bCamp"><strong>Annibale</strong><small id="campS"></small></button><button id="bCamp2"><strong>Scipione</strong><small id="campS2"></small></button></div><h2>Battaglia singola</h2><p id="mTxt"></p>
- <div class="seg" id="mScn"></div><div class="seg" id="mSide"></div><div class="seg" id="mDif"></div><p id="dTxt"></p><button class="go" id="bGo">Schiera l’esercito</button><button id="bCas"><strong>Parti dall’accampamento</strong><small>Guarda le legioni costruirlo, poi combatti</small></button><div class="duo"><button id="bLearn">Impara a giocare</button><button id="bTest">Prova audio</button></div><p id="tMsg" role="status"></p><p id="cred">Suoni di battaglia: <a href="http://www.wildfiregames.com/">0 A.D., Wildfire Games</a>, licenza <a href="http://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, modificati.</p></div></div>
+ <div class="seg" id="mScn"></div><div class="seg" id="mSide"></div><div class="seg" id="mDif"></div><p id="dTxt"></p><button class="go" id="bGo">Schiera l’esercito</button><button id="bCas"><strong>Parti dall’accampamento</strong><small>Guarda le legioni costruirlo, poi combatti</small></button><div class="duo"><button id="bLearn">Impara a giocare</button><button id="bTest">Prova audio</button></div><p id="tMsg" role="status"></p><p id="cred">Suoni di battaglia: <a href="http://www.wildfiregames.com/">0 A.D., Wildfire Games</a>, licenza <a href="http://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, modificati. <a href="privacy.html">Privacy</a></p></div></div>
 <style>
 #camp{background:linear-gradient(180deg,#1c0d06a8,#1c0d06e0 46%)}
 #camp .in{margin:auto;width:min(620px,100%);display:grid;gap:13px}
@@ -186,6 +190,7 @@ body.fp #feed{padding-top:74px}
 <div id="chg" class="scr" hidden><div class="box"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M20 3l-9.5 9.5 1.5 1.5L21 5V3zM4 3l9.5 9.5-1.5 1.5L3 5V3zM5.5 13.5l5 5-1.2 1.2-1.5-1.5L5 21l-2-2 2.8-2.8-1.5-1.5zM18.5 13.5l-5 5 1.2 1.2 1.5-1.5L19 21l2-2-2.8-2.8 1.5-1.5z"/></svg><h2 id="chT"></h2><p>Punteggio da battere</p><p id="chP"></p><p id="chD"></p><button class="go" id="chY">Accetta la sfida</button><button class="alt" id="chX">Non ora</button></div></div>
 <div id="load"><h1>Roma contro Cartagine</h1><p id="loadP">Le legioni prendono posizione…</p></div>
 
-<script src="three.min.js"></script>
-<script src="sim.js?v=9"></script><script src="campaign.js?v=9"></script><script src="models.js?v=9"></script><script src="castra.js?v=9"></script><script src="score.js?v=9"></script><script src="audio.js?v=9"></script><script src="main.js?v=9"></script><script src="sounds.js?v=9"></script>
+<script src="three.min.js?v=160"></script>
+<script src="sim.js?v=10"></script><script src="campaign.js?v=10"></script><script src="models.js?v=10"></script><script src="castra.js?v=10"></script><script src="score.js?v=10"></script><script src="audio.js?v=10"></script><script src="main.js?v=10"></script><script src="sounds.js?v=10"></script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body></html>

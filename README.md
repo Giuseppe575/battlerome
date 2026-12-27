@@ -25,7 +25,11 @@ Con *Parti dall'accampamento* si vedono le legioni arrivare, costruire il campo,
 - `main.js`: scena, comandi e prima persona
 - `audio.js`, `sounds.js`: audio
 
+- `manifest.webmanifest`, `sw.js`, `icone/`: installazione come app e uso senza internet
+- `privacy.html`: informativa sulla privacy
+
 ## Crediti
 
 - Suoni: [0 A.D., Wildfire Games](http://www.wildfiregames.com/), licenza [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/). Tagliati, filtrati, normalizzati e mescolati; il file `sounds.js` resta sotto la stessa licenza.
 - Grafica 3D: [three.js](https://threejs.org), licenza MIT (`LICENSE-three.txt`).
+- Caratteri: [Cinzel](https://github.com/NDISCOVER/Cinzel) e [Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans), licenza SIL OFL 1.1 (cartella `caratteri`).

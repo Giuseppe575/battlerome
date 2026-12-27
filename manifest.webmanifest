@@ -1,0 +1,81 @@
+{
+ "id": "/battlerome/",
+ "name": "Roma contro Cartagine",
+ "short_name": "Roma-Cartagine",
+ "description": "Battaglia 3D in tempo reale nelle guerre puniche: guida le legioni di Scipione o l'armata di Annibale, schiera le centurie, cambia strategia e combatti in prima persona.",
+ "lang": "it",
+ "dir": "ltr",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#1c0d06",
+ "theme_color": "#1c0d06",
+ "categories": [
+  "games",
+  "education"
+ ],
+ "icons": [
+  {
+   "src": "icone/icona-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icone/icona-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icone/icona-maskable-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icone/icona-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "icone/schermata-1.jpg",
+   "sizes": "1366x768",
+   "type": "image/jpeg",
+   "form_factor": "wide",
+   "label": "Gli elefanti di Annibale avanzano"
+  },
+  {
+   "src": "icone/schermata-2.jpg",
+   "sizes": "1366x768",
+   "type": "image/jpeg",
+   "form_factor": "wide",
+   "label": "In prima persona nella mischia"
+  },
+  {
+   "src": "icone/schermata-3.jpg",
+   "sizes": "1366x768",
+   "type": "image/jpeg",
+   "form_factor": "wide",
+   "label": "La notte nell'accampamento romano"
+  },
+  {
+   "src": "icone/schermata-4.jpg",
+   "sizes": "1366x768",
+   "type": "image/jpeg",
+   "form_factor": "wide",
+   "label": "Lo schieramento prima della battaglia"
+  },
+  {
+   "src": "icone/schermata-5.jpg",
+   "sizes": "1366x768",
+   "type": "image/jpeg",
+   "form_factor": "wide",
+   "label": "La campagna di Scipione"
+  }
+ ]
+}
